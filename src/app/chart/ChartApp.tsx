@@ -19,6 +19,15 @@ interface PaneDef { symbol: string; timeframe: TF }
 
 const POPULAR = ['XAUUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'GBPJPY', 'USDCAD', 'AUDUSD', 'NZDUSD', 'BTCUSD', 'ETHUSD', 'USDMXN', 'USDZAR'];
 
+
+function makeSeries(chart: any, type: string) {
+  if (type === 'line')
+    return chart.addLineSeries({ color: '#22d3ee', lineWidth: 2 });
+  if (type === 'area')
+    return chart.addAreaSeries({ lineColor: '#22d3ee', topColor: 'rgba(34,211,238,0.35)', bottomColor: 'rgba(34,211,238,0.02)', lineWidth: 2 });
+  return chart.addCandlestickSeries({ upColor: '#10b981', downColor: '#ef4444', wickUpColor: '#10b981', wickDownColor: '#ef4444', borderVisible: false });
+}
+
 export default function ChartApp() {
   const [symbol, setSymbol] = useState('XAUUSD');
   const [tf, setTf] = useState<TF>('4h');
@@ -31,6 +40,7 @@ export default function ChartApp() {
   const [aiInput, setAiInput] = useState('');
   const [aiLog, setAiLog] = useState<Array<{ t: string; text: string; kind: string }>>([]);
   const [watch, setWatch] = useState<Record<string, number>>({});
+  const [chartType, setChartType] = useState<'candles' | 'line' | 'area'>('candles');
   const [pineOpen, setPineOpen] = useState(false);
   const [pineSrc, setPineSrc] = useState('');
   const holder = useRef<HTMLDivElement | null>(null);
@@ -73,7 +83,7 @@ export default function ChartApp() {
         height: Math.max(420, Math.floor(window.innerHeight * 0.55)),
       });
       lcRef.current = chart;
-      const series = chart.addCandlestickSeries({ upColor: '#10b981', downColor: '#ef4444', wickUpColor: '#10b981', wickDownColor: '#ef4444', borderVisible: false });
+      const series = makeSeries(chart, chartType);
       seriesRef.current = series;
 
       // re-draw overlays on range change (visible logical range)
@@ -95,7 +105,7 @@ export default function ChartApp() {
     const onResize = () => { if (lcRef.current) lcRef.current.applyOptions({ width: holder.current!.clientWidth }); };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [symbol, tf, loadBars]);
+  }, [symbol, tf, chartType, loadBars]);
 
   // ── replay controls ──
   const playReplay = (idx: number | null) => {
@@ -328,6 +338,16 @@ export default function ChartApp() {
           className="w-32 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-sm text-white outline-none focus:border-cyan-400/50"
           placeholder="XAUUSD"
         />
+        {/* chart type */}
+        <div className="flex gap-1">
+          {([['candles', '🕯'], ['line', '╱'], ['area', '◢']] as const).map(([t, icon]) => (
+            <button key={t} onClick={() => setChartType(t)} title={t}
+              className={`rounded px-2 py-1 text-xs font-bold ${chartType === t ? 'bg-blue-500 text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
+              {icon}
+            </button>
+          ))}
+        </div>
+        <div className="mx-2 h-5 w-px bg-slate-700" />
         {/* timeframes */}
         <div className="flex gap-1">
           {ALL_TF.map((t) => (

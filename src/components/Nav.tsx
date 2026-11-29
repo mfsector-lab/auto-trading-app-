@@ -7,6 +7,7 @@ import { Menu, X } from 'lucide-react';
 const links = [
   { href: '/', label: 'Dashboard' },
   { href: '/scanner', label: 'H4 Scanner' },
+  { href: '/chart', label: 'AI Chart' },
   { href: '/macro-feed', label: 'Macro & News' },
   { href: '/settings', label: 'Settings' },
   { href: '/privacy', label: 'Privacy' },

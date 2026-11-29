@@ -73,6 +73,8 @@ export default function ChartApp() {
       holder.current.innerHTML = '';
       const lib = (window as any).LightweightCharts;
       if (!lib) return;
+      // set explicit height on the container so the chart never measures 0
+      holder.current.style.height = '480px';
       const chart = lib.createChart(holder.current, {
         layout: { background: { type: 'solid', color: '#050810' }, textColor: '#94a3b8' },
         grid: { vertLines: { color: 'rgba(148,163,184,0.06)' }, horzLines: { color: 'rgba(148,163,184,0.06)' } },
@@ -90,9 +92,11 @@ export default function ChartApp() {
       chart.timeScale().subscribeVisibleLogicalRangeChange(() => redrawOverlays());
 
       loadBars(symbol, tf).then((rows) => {
-        series.setData(rows);
+        if (!seriesRef.current) return;
+        seriesRef.current.setData(rows);
+        chart.applyOptions({ width: holder.current!.clientWidth });
         chart.timeScale().fitContent();
-        redrawOverlays();
+        requestAnimationFrame(() => redrawOverlays());
       });
     };
     if ((window as any).LightweightCharts) boot();

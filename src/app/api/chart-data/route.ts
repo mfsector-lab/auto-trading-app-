@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
   const tf = url.searchParams.get('tf') ?? '4h';
   const ticker = TICKER[symbol] ?? symbol;
   const interval = YF_INTERVAL[tf] ?? '1h';
-  const range = interval === '5m' || interval === '15m' ? '1mo' : interval === '30m' ? '3mo' : interval === '1h' ? '1y' : '2y';
+  const range = interval === '5m' || interval === '15m' ? '60d' : interval === '30m' ? '3mo' : interval === '1h' ? '730d' : interval === '1d' ? '10y' : '2y';
 
   for (const host of YF_HOSTS) {
     try {

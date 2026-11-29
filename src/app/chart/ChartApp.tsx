@@ -25,7 +25,7 @@ function makeSeries(chart: any, type: string) {
     return chart.addLineSeries({ color: '#22d3ee', lineWidth: 2 });
   if (type === 'area')
     return chart.addAreaSeries({ lineColor: '#22d3ee', topColor: 'rgba(34,211,238,0.35)', bottomColor: 'rgba(34,211,238,0.02)', lineWidth: 2 });
-  return chart.addCandlestickSeries({ upColor: '#10b981', downColor: '#ef4444', wickUpColor: '#10b981', wickDownColor: '#ef4444', borderVisible: false });
+  return chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', borderUpColor: '#26a69a', borderDownColor: '#ef5350', wickUpColor: '#26a69a', wickDownColor: '#ef5350' });
 }
 
 export default function ChartApp() {

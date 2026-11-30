@@ -94,7 +94,7 @@ export default function ChartApp() {
 
       loadBars(symbol, tf).then((rows) => {
         if (!seriesRef.current) return;
-        seriesRef.current.setData(rows);
+        seriesRef.current.setData(rows.map((r0: any) => ({ time: r0.t, open: r0.o, high: r0.h, low: r0.l, close: r0.c })));
         chart.applyOptions({ width: holder.current!.clientWidth });
         // show the LAST ~180 bars by default (candles stay wide & readable) — full history
         // remains reachable by scrolling left
@@ -120,15 +120,15 @@ export default function ChartApp() {
   const playReplay = (idx: number | null) => {
     const rows = candlesRef.current;
     if (!seriesRef.current || rows.length === 0) return;
-    if (idx === null) { seriesRef.current.setData(rows); setReplayIdx(null); return; }
+    if (idx === null) { seriesRef.current.setData(rows.map((r0: any) => ({ time: r0.t, open: r0.o, high: r0.h, low: r0.l, close: r0.c }))); setReplayIdx(null); return; }
     setReplayIdx(idx);
-    seriesRef.current.setData(rows.slice(0, idx + 1));
+    seriesRef.current.setData(rows.slice(0, idx + 1).map((r0: any) => ({ time: r0.t, open: r0.o, high: r0.h, low: r0.l, close: r0.c })));
   };
   const stepReplay = () => {
     if (replayIdx === null) setReplayIdx(Math.floor(candlesRef.current.length * 0.7));
     else if (replayIdx < candlesRef.current.length - 1) {
       setReplayIdx(replayIdx + 1);
-      seriesRef.current.update(candlesRef.current[replayIdx + 1]);
+      seriesRef.current.update((() => { const b = candlesRef.current[replayIdx + 1]; return { time: b.t, open: b.o, high: b.h, low: b.l, close: b.c }; })());
     }
   };
 

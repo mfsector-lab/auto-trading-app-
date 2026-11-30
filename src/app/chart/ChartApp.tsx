@@ -21,11 +21,11 @@ const POPULAR = ['XAUUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'GBPJPY', 'USDCAD', 'AU
 
 
 function makeSeries(chart: any, type: string) {
-  if (type === 'line')
-    return chart.addLineSeries({ color: '#22d3ee', lineWidth: 2 });
-  if (type === 'area')
-    return chart.addAreaSeries({ lineColor: '#22d3ee', topColor: 'rgba(34,211,238,0.35)', bottomColor: 'rgba(34,211,238,0.02)', lineWidth: 2 });
-  return chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', borderUpColor: '#26a69a', borderDownColor: '#ef5350', wickUpColor: '#26a69a', wickDownColor: '#ef5350' });
+  return chart.addCandlestickSeries({
+    upColor: '#26a69a', downColor: '#ef5350',
+    borderUpColor: '#26a69a', borderDownColor: '#ef5350',
+    wickUpColor: '#26a69a', wickDownColor: '#ef5350',
+  });
 }
 
 export default function ChartApp() {
@@ -41,6 +41,7 @@ export default function ChartApp() {
   const [aiLog, setAiLog] = useState<Array<{ t: string; text: string; kind: string }>>([]);
   const [watch, setWatch] = useState<Record<string, number>>({});
   const [chartType, setChartType] = useState<'candles' | 'line' | 'area'>('candles');
+  void setChartType;
   const [pineOpen, setPineOpen] = useState(false);
   const [pineSrc, setPineSrc] = useState('');
   const holder = useRef<HTMLDivElement | null>(null);
@@ -95,7 +96,11 @@ export default function ChartApp() {
         if (!seriesRef.current) return;
         seriesRef.current.setData(rows);
         chart.applyOptions({ width: holder.current!.clientWidth });
-        chart.timeScale().fitContent();
+        // show the LAST ~180 bars by default (candles stay wide & readable) — full history
+        // remains reachable by scrolling left
+        const n = rows.length;
+        const from = Math.max(0, n - 180);
+        chart.timeScale().setVisibleLogicalRange({ from, to: n + 2 });
         requestAnimationFrame(() => redrawOverlays());
       });
     };
@@ -342,16 +347,6 @@ export default function ChartApp() {
           className="w-32 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-sm text-white outline-none focus:border-cyan-400/50"
           placeholder="XAUUSD"
         />
-        {/* chart type */}
-        <div className="flex gap-1">
-          {([['candles', '🕯'], ['line', '╱'], ['area', '◢']] as const).map(([t, icon]) => (
-            <button key={t} onClick={() => setChartType(t)} title={t}
-              className={`rounded px-2 py-1 text-xs font-bold ${chartType === t ? 'bg-blue-500 text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
-              {icon}
-            </button>
-          ))}
-        </div>
-        <div className="mx-2 h-5 w-px bg-slate-700" />
         {/* timeframes */}
         <div className="flex gap-1">
           {ALL_TF.map((t) => (
